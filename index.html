@@ -3,52 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101014">
+<meta name="theme-color" content="#f6f7fb">
 <title>Life's Metaphor — Gig Radar</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{color-scheme:dark;--bg:#101014;--panel:#191920;--panel2:#20202a;--line:#34343e;--text:#f4f1f5;--muted:#aaa5b0;--accent:#b9a0ff;--green:#70d6a5;--amber:#f0bd69;--red:#f08080;--blue:#8dc8ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.48 system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:20px 24px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
-h1{font-size:clamp(21px,3vw,30px);letter-spacing:.045em;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:13px}.brandmark{color:var(--accent);font-size:12px;letter-spacing:.16em;font-weight:800}
-main{padding:16px 18px 24px;max-width:1800px;margin:auto}
-.toolbar{display:grid;grid-template-columns:minmax(220px,1.4fr) repeat(3,minmax(145px,.8fr));gap:10px;margin-bottom:12px}
-input,select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);padding:10px 12px;font:inherit;min-height:40px}
-label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 5px}
-.categorybar,.quickfilters{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:8px 12px;cursor:pointer;font:inherit;font-size:12px;transition:.15s}
-button:hover{border-color:var(--accent)}button.active{background:var(--accent);color:#17131f;border-color:var(--accent);font-weight:700}
-.quickfilters button.active[data-status="open"]{background:#275d48;color:#e8fff4;border-color:#398c69}
-.quickfilters button.active[data-status="soon"]{background:#63491f;color:#fff4d8;border-color:#98702d}
-.quickfilters button.active[data-status="direct"]{background:#45376c;color:#f0eaff;border-color:#7560ae}
-.quickfilters button.active[data-status="potential"]{background:#244a64;color:#e5f5ff;border-color:#477fa4}
-.quickfilters button.active[data-status="watch"]{background:#46434b;color:#eee;border-color:#77717f}
-.layout{display:grid;grid-template-columns:minmax(350px, .95fr) minmax(420px,1.15fr);gap:12px;align-items:stretch}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
-.panelhead{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
-.panelhead strong{font-size:13px}.count{color:var(--muted);font-size:12px}
-#map{height:calc(100vh - 315px);min-height:560px;background:#25252b}
-.results{max-height:calc(100vh - 315px);min-height:560px;overflow:auto;padding:7px 10px}
-.card{border:1px solid var(--line);background:#1d1d25;border-radius:11px;padding:12px;margin:6px 0;cursor:pointer}
-.card:hover,.card.selected{border-color:var(--accent);background:#24212e}
-.cardtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.card h3{margin:0 0 3px;font-size:15px}.muted{color:var(--muted);font-size:12px}
-.pills{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.pill{display:inline-flex;align-items:center;border:1px solid #62547e;color:#d9ceff;padding:2px 7px;border-radius:999px;font-size:10px;line-height:1.55}
-.pill.green{border-color:#397e61;color:#a6ebc9}.pill.amber{border-color:#8b6a2c;color:#ffdc94}.pill.red{border-color:#8b4545;color:#ffb1b1}.pill.blue{border-color:#416b88;color:#b9e2ff}.pill.gray{border-color:#55515e;color:#c5c0ca}
+:root{color-scheme:light;--bg:#f6f7fb;--panel:#ffffff;--panel2:#f1f3f9;--line:#e7e9f1;--text:#24283a;--muted:#788097;--accent:#8d82cf;--green:#4c9d7c;--amber:#bd9146;--red:#c86d78;--blue:#6595bb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px clamp(18px,4vw,54px) 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(255,255,255,.82)}
+h1{font-size:clamp(20px,2.4vw,27px);letter-spacing:-.045em;margin:0;font-weight:750}header p{margin:5px 0 0;color:var(--muted);font-size:13px}.brandmark{color:#8d82cf;font-size:10px;letter-spacing:.18em;font-weight:800}
+main{padding:22px clamp(12px,2.4vw,34px) 28px;max-width:1800px;margin:auto}
+.toolbar{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(145px,.8fr));gap:12px;margin-bottom:14px}
+input,select{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text);padding:11px 13px;font:inherit;min-height:43px;outline:none;box-shadow:0 1px 2px #252b3b08}
+input:focus,select:focus{border-color:#aaa1df;box-shadow:0 0 0 3px #aaa1df25}
+label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin:0 0 6px;font-weight:700}
+.categorybar,.quickfilters{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}
+button{border:1px solid transparent;background:#eceef5;color:#596078;border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit;font-size:12px;transition:background .15s,border-color .15s}
+button:hover{background:#e5e3f4;color:#514a82}button.active{background:#e8e4fa;color:#62579e;border-color:#d8d1f4;font-weight:700}
+.quickfilters{margin-top:5px;margin-bottom:16px}.quickfilters button{background:transparent;border-color:#e4e6ee}.quickfilters button.active{background:#e8e4fa;color:#62579e;border-color:#d8d1f4}
+.quickfilters button.active[data-status="open"]{background:#e4f3ec;color:#36785b;border-color:#cce8da}
+.quickfilters button.active[data-status="soon"]{background:#fbf1dc;color:#8e6826;border-color:#f0dfb8}
+.quickfilters button.active[data-status="direct"]{background:#eee9fb;color:#6b5b9c;border-color:#ddd3f5}
+.quickfilters button.active[data-status="potential"]{background:#e7f1f8;color:#4f7899;border-color:#d1e4f2}
+.quickfilters button.active[data-status="watch"]{background:#f1eff2;color:#716b78;border-color:#e3dfe7}
+.layout{display:grid;grid-template-columns:minmax(350px,.95fr) minmax(420px,1.15fr);gap:14px;align-items:stretch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;box-shadow:0 4px 18px #29304a08}
+.panelhead{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff}
+.panelhead strong{font-size:11px;letter-spacing:.1em;color:#707890}.count{color:var(--muted);font-size:11px}
+#map{height:calc(100vh - 335px);min-height:560px;background:#e8edf1}
+.results{max-height:calc(100vh - 335px);min-height:560px;overflow:auto;padding:8px 11px;background:#fcfcfe}
+.card{border:1px solid #eceef4;background:#fff;border-radius:12px;padding:13px 14px;margin:6px 0;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover,.card.selected{border-color:#c8c0eb;box-shadow:0 3px 12px #50478b10;transform:translateY(-1px)}
+.cardtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.card h3{margin:0 0 3px;font-size:14px;letter-spacing:-.01em}.muted{color:var(--muted);font-size:11px}
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.pill{display:inline-flex;align-items:center;background:#f0eef9;border:1px solid #e8e3f6;color:#6e629b;padding:2px 8px;border-radius:6px;font-size:10px;line-height:1.6}
+.pill.green{background:#e8f5ee;border-color:#d8eddf;color:#39785c}.pill.amber{background:#fbf2df;border-color:#f2e5c7;color:#8c6b31}.pill.red{background:#f9e9eb;border-color:#f0d7dc;color:#a4515d}.pill.blue{background:#eaf2f8;border-color:#dceaf3;color:#527c9b}.pill.gray{background:#f1f2f6;border-color:#e8e9ef;color:#737b90}
 .priority{font-size:10px;color:var(--green);font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.cardmeta{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px}.cardmeta div{font-size:11px;color:var(--muted)}.cardmeta b{color:var(--text);font-weight:600}
-.details{padding:14px;border-top:1px solid var(--line);background:#17171e}.details h3{margin:0 0 8px;font-size:16px}.details p{margin:6px 0;color:#d3ced8;font-size:12px}.details a{color:#c8b7ff}.detailsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.detailbox{background:#22222b;border-radius:9px;padding:9px}.detailbox small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.07em}.detailbox b{font-size:12px}
+.cardmeta{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px}.cardmeta div{font-size:11px;color:var(--muted)}.cardmeta b{color:#454b60;font-weight:650}
+.details{padding:15px 16px;border-top:1px solid var(--line);background:#fafaff}.details h3{margin:0 0 8px;font-size:16px}.details p{margin:7px 0;color:#60677d;font-size:12px}.details a{color:#7165ad}
+.detailsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:11px 0}.detailbox{background:#f0f0f8;border:1px solid #e8e8f1;border-radius:10px;padding:9px}.detailbox small{display:block;color:#82889b;font-size:9px;text-transform:uppercase;letter-spacing:.08em}.detailbox b{font-size:11px;color:#42485d}
 .empty{padding:25px 14px;color:var(--muted);text-align:center}.hint{font-size:11px;color:var(--muted);margin:10px 2px}
-.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;padding:10px 14px;border-top:1px solid var(--line)}
-.legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--green)}
-.legend .d:before{background:var(--accent)}.legend .p:before{background:var(--blue)}.legend .w:before{background:var(--amber)}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#202029;color:var(--text)}.leaflet-popup-content{font-size:12px}.leaflet-popup-content a{color:#c8b7ff}
-footer{color:var(--muted);font-size:11px;padding:14px 3px 0;line-height:1.6}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#74b99a}.legend .d:before{background:#a99bdc}.legend .p:before{background:#8eb6d2}.legend .w:before{background:#d6b36f}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff;color:var(--text);box-shadow:0 4px 22px #20243a20}.leaflet-popup-content{font-size:12px;line-height:1.5;margin:13px 15px;min-width:190px}.leaflet-popup-content a{color:#7165ad;font-weight:650}.map-popup-title{font-weight:750;font-size:13px;margin-bottom:4px}.map-popup-meta{color:#747b90;font-size:11px;margin:2px 0}.map-popup-tags{margin:6px 0;display:flex;flex-wrap:wrap;gap:4px}.map-popup-tag{background:#f0eef9;color:#6e629b;border-radius:5px;padding:2px 6px;font-size:10px}.map-popup-row{font-size:11px;margin:3px 0;color:#596078}.map-popup-row b{color:#34394d}
+footer{color:var(--muted);font-size:10px;padding:14px 3px 0;line-height:1.6}
 @media(max-width:980px){.toolbar{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}#map{height:48vh;min-height:360px}.results{max-height:620px;min-height:260px}}
-@media(max-width:560px){header{padding:16px;align-items:flex-start}.brandmark{display:none}main{padding:10px}.toolbar{grid-template-columns:1fr 1fr}.toolbar .searchfield{grid-column:1/-1}.cardmeta{grid-template-columns:1fr}.detailsgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){header{padding:17px 15px;align-items:flex-start}.brandmark{display:none}main{padding:12px}.toolbar{grid-template-columns:1fr 1fr}.toolbar .searchfield{grid-column:1/-1}.cardmeta{grid-template-columns:1fr}.detailsgrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-<header><div><h1>LIFE'S METAPHOR — GIG RADAR</h1><p>Netherlands · Alternative rock / alternative metal · Rotterdam</p></div><div class="brandmark">DISCOVER · FILTER · BOOK</div></header>
+<header><div><h1>LIFE'S METAPHOR — GIG RADAR</h1><p>Netherlands · Alternative rock / alternative metal · Rotterdam</p></div><div class="brandmark">NETHERLANDS · LIVE OPPORTUNITIES</div></header>
 <main>
  <div class="toolbar">
   <div class="searchfield"><label for="search">Search opportunities</label><input id="search" type="search" placeholder="Name, city, genre, venue…"></div>
@@ -99,7 +101,7 @@ const leads = [
 ];
 const map=L.map("map").setView([52.15,5.25],7);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
-const colors={open:"#70d6a5",direct:"#b9a0ff",potential:"#8dc8ff",watch:"#f0bd69"};
+const colors={open:"#75b99a",direct:"#a99bdc",potential:"#8eb6d2",watch:"#d6b36f"};
 let activeCategory="all",activeStatus="all",selectedId=null,markers={};
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -122,7 +124,7 @@ function filtered(){
   return true;
  }).sort((a,b)=>{const s=$("sort").value;if(s==="deadline"){const da=daysLeft(a.deadlineISO),db=daysLeft(b.deadlineISO);return (da===null?9999:da)-(db===null?9999:db);}if(s==="match")return genreScore(b)-genreScore(a)||priority(b)-priority(a);if(s==="newest")return b.added.localeCompare(a.added);return priority(b)-priority(a)||a.name.localeCompare(b.name);});
 }
-function card(x){const genres=x.genres.length?x.genres.map(g=>'<span class="pill">'+esc(g)+'</span>').join(""):'<span class="pill gray">Genres unverified</span>';const cats=x.categories.map(c=>'<span class="pill gray">'+esc(({festival:"Festival",venue:"Poppodium / venue",support:"Support act",other:"Other"})[c])+'</span>').join("");const elig=x.eligibility==="eligible"?"green":x.eligibility==="unknown"?"amber":"red";const d=x.deadlineISO?daysLeft(x.deadlineISO):null;const deadline=x.deadlineISO?(d<0?"Passed":d+" days left"):x.deadline||"No deadline";return '<article class="card '+(selectedId===x.id?"selected":"")+'" data-id="'+esc(x.id)+'"><div class="cardtop"><div><h3>'+esc(x.name)+'</h3><div class="muted">'+esc(x.city)+' · '+esc(x.date)+'</div></div><span class="priority">Priority '+priority(x)+'</span></div><div class="pills">'+cats+'</div><div class="pills">'+genres+'</div><div class="pills"><span class="pill '+statusClass(x)+'">'+esc(statusLabel(x))+'</span><span class="pill '+elig+'">'+esc(eligibleLabel(x))+'</span></div><div class="cardmeta"><div><b>Eligibility:</b> '+esc(eligibleLabel(x))+'</div><div><b>Deadline:</b> '+esc(deadline)+'</div></div></article>';}
+function card(x){const genres=x.genres.length?x.genres.map(g=>'<span class="pill">'+esc(g)+'</span>').join(""):'<span class="pill gray">Genres unverified</span>';const cats=x.categories.map(c=>'<span class="pill gray">'+esc(({festival:"Festival",venue:"Poppodium / venue",support:"Support act",other:"Other"})[c])+'</span>').join("");const elig=x.eligibility==="eligible"?"green":x.eligibility==="unknown"?"amber":"red";const d=x.deadlineISO?daysLeft(x.deadlineISO):null;const deadline=x.deadlineISO?(d<0?"Passed":d+" days left"):x.deadline||"No deadline";return '<article class="card '+(selectedId===x.id?"selected":"")+'" data-id="'+esc(x.id)+'"><div class="cardtop"><div><h3>'+esc(x.name)+'</h3><div class="muted">'+esc(x.city)+' · '+esc(x.date)+'</div></div></div><div class="pills">'+cats+'</div><div class="pills">'+genres+'</div><div class="pills"><span class="pill '+statusClass(x)+'">'+esc(statusLabel(x))+'</span><span class="pill '+elig+'">'+esc(eligibleLabel(x))+'</span></div><div class="cardmeta"><div><b>Eligibility:</b> '+esc(eligibleLabel(x))+'</div><div><b>Deadline:</b> '+esc(deadline)+'</div></div></article>';}
 function detail(x){const d=x.deadlineISO?daysLeft(x.deadlineISO):null;const deadline=x.deadlineISO?(d<0?"Passed":x.deadline+" ("+d+" days left)"):x.deadline||"Not published";$("details").innerHTML='<h3>'+esc(x.name)+'</h3><div class="pills">'+x.categories.map(c=>'<span class="pill gray">'+esc(({festival:"Festival",venue:"Poppodium / venue",support:"Support act",other:"Other"})[c])+'</span>').join("")+'</div><div class="detailsgrid"><div class="detailbox"><small>Genre match</small><b>'+esc(x.genres.length?x.genres.join(" · "):"Not verified")+'</b></div><div class="detailbox"><small>Eligibility</small><b>'+esc(eligibleLabel(x))+'</b></div><div class="detailbox"><small>Deadline</small><b>'+esc(deadline)+'</b></div><div class="detailbox"><small>Payment</small><b>'+esc(x.payment)+'</b></div></div><p><b>Opportunity status:</b> '+esc(statusLabel(x))+' · '+esc(x.confidence)+'</p><p><b>Details:</b> '+esc(x.detail)+'</p><p><b>Requirements:</b> '+esc(x.requirements)+'</p><p><b>Contact:</b> '+esc(x.contact)+'</p><p><b>Location:</b> '+esc(x.city)+'</p><p><b>Last verified:</b> '+esc(x.verified)+'</p><p><a href="'+esc(x.source)+'" target="_blank" rel="noopener">Open official source / application ↗</a></p>';}
 function render(){
  const list=filtered();$("count").textContent=list.length+" of "+leads.length+" opportunities";$("results").innerHTML=list.length?list.map(card).join(""):'<div class="empty">No opportunities match these filters.<br>Try clearing one or more filters.</div>';
@@ -130,7 +132,7 @@ function render(){
  Object.entries(markers).forEach(([id,m])=>{if(list.some(x=>x.id===id)){if(!map.hasLayer(m))m.addTo(map);}else if(map.hasLayer(m))map.removeLayer(m);});
 }
 function select(id,zoom){const x=leads.find(a=>a.id===id);if(!x)return;selectedId=id;detail(x);$("results").querySelectorAll(".card").forEach(el=>el.classList.toggle("selected",el.dataset.id===id));if(zoom){map.setView([x.lat,x.lon],10);markers[id].openPopup();}}
-leads.forEach(x=>{const m=L.circleMarker([x.lat,x.lon],{radius:8,color:colors[x.status],fillColor:colors[x.status],fillOpacity:.9,weight:2}).addTo(map);m.bindPopup('<b>'+esc(x.name)+'</b><br>'+esc(x.city)+'<br>'+esc(statusLabel(x))+'<br><a href="'+esc(x.source)+'" target="_blank" rel="noopener">Open source ↗</a>');m.on("click",()=>select(x.id,false));markers[x.id]=m;});
+leads.forEach(x=>{const m=L.circleMarker([x.lat,x.lon],{radius:8,color:colors[x.status],fillColor:colors[x.status],fillOpacity:.9,weight:2}).addTo(map);m.bindPopup('<div class="map-popup-title">'+esc(x.name)+'</div><div class="map-popup-meta">'+esc(x.city)+' · '+esc(x.date)+'</div><div class="map-popup-tags">'+x.genres.map(g=>'<span class="map-popup-tag">'+esc(g)+'</span>').join('')+'</div><div class="map-popup-row"><b>Eligibility:</b> '+esc(eligibleLabel(x))+'</div><div class="map-popup-row"><b>Status:</b> '+esc(statusLabel(x))+'</div><div class="map-popup-row"><b>Deadline:</b> '+esc(x.deadlineISO?(daysLeft(x.deadlineISO)<0?'Passed':x.deadline+' ('+daysLeft(x.deadlineISO)+' days)'):(x.deadline||'Not published'))+'</div><div class="map-popup-row"><b>Type:</b> '+esc(x.categories.join(' · '))+'</div><a href="'+esc(x.source)+'" target="_blank" rel="noopener">View source ↗</a>');m.on("click",()=>select(x.id,false));markers[x.id]=m;});
 $("categories").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#categories button").forEach(z=>z.classList.remove("active"));b.classList.add("active");activeCategory=b.dataset.category;render();}));
 $("statuses").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#statuses button").forEach(z=>z.classList.remove("active"));b.classList.add("active");activeStatus=b.dataset.status;render();}));
 ["search","genre","eligibility","sort"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
