@@ -3,91 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101014">
 <title>Life's Metaphor — Gig Radar</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-  :root { color-scheme: dark; --bg:#101014; --panel:#191920; --line:#34343e; --text:#f4f1f5; --muted:#aaa5b0; --accent:#b9a0ff; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; }
-  header { padding:22px 24px 16px; border-bottom:1px solid var(--line); }
-  h1 { margin:0 0 4px; font-size:clamp(22px,4vw,32px); letter-spacing:.02em; }
-  header p { margin:0; color:var(--muted); }
-  .wrap { display:grid; grid-template-columns:minmax(280px,380px) 1fr; min-height:calc(100vh - 92px); }
-  aside { padding:18px; border-right:1px solid var(--line); overflow:auto; max-height:calc(100vh - 92px); }
-  #map { min-height:600px; height:calc(100vh - 92px); background:#25252b; }
-  .filters { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px; }
-  button { border:1px solid var(--line); background:#24242d; color:var(--text); border-radius:20px; padding:7px 11px; cursor:pointer; }
-  button.active { background:var(--accent); color:#17131f; border-color:var(--accent); }
-  .item { border:1px solid var(--line); background:var(--panel); padding:12px; border-radius:12px; margin:9px 0; cursor:pointer; }
-  .item:hover { border-color:var(--accent); }
-  .item h3 { margin:0 0 4px; font-size:16px; }
-  .meta,.note { color:var(--muted); font-size:13px; }
-  .tag { display:inline-block; font-size:11px; border:1px solid #62547e; color:#d5c8ff; padding:2px 7px; border-radius:20px; margin:4px 4px 0 0; }
-  .legend { color:var(--muted); font-size:12px; margin:12px 0; }
-  a { color:#c8b7ff; }
-  .leaflet-popup-content-wrapper,.leaflet-popup-tip { background:#202029; color:var(--text); }
-  .leaflet-popup-content a { color:#c8b7ff; }
-  @media(max-width:800px) { .wrap { grid-template-columns:1fr; } aside { max-height:none; order:2; } #map { height:58vh; min-height:420px; order:1; } }
+:root{color-scheme:dark;--bg:#101014;--panel:#191920;--panel2:#20202a;--line:#34343e;--text:#f4f1f5;--muted:#aaa5b0;--accent:#b9a0ff;--green:#70d6a5;--amber:#f0bd69;--red:#f08080;--blue:#8dc8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.48 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:20px 24px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{font-size:clamp(21px,3vw,30px);letter-spacing:.045em;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:13px}.brandmark{color:var(--accent);font-size:12px;letter-spacing:.16em;font-weight:800}
+main{padding:16px 18px 24px;max-width:1800px;margin:auto}
+.toolbar{display:grid;grid-template-columns:minmax(220px,1.4fr) repeat(3,minmax(145px,.8fr));gap:10px;margin-bottom:12px}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);padding:10px 12px;font:inherit;min-height:40px}
+label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 5px}
+.categorybar,.quickfilters{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:8px 12px;cursor:pointer;font:inherit;font-size:12px;transition:.15s}
+button:hover{border-color:var(--accent)}button.active{background:var(--accent);color:#17131f;border-color:var(--accent);font-weight:700}
+.quickfilters button.active[data-status="open"]{background:#275d48;color:#e8fff4;border-color:#398c69}
+.quickfilters button.active[data-status="soon"]{background:#63491f;color:#fff4d8;border-color:#98702d}
+.quickfilters button.active[data-status="direct"]{background:#45376c;color:#f0eaff;border-color:#7560ae}
+.quickfilters button.active[data-status="potential"]{background:#244a64;color:#e5f5ff;border-color:#477fa4}
+.quickfilters button.active[data-status="watch"]{background:#46434b;color:#eee;border-color:#77717f}
+.layout{display:grid;grid-template-columns:minmax(350px, .95fr) minmax(420px,1.15fr);gap:12px;align-items:stretch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.panelhead{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panelhead strong{font-size:13px}.count{color:var(--muted);font-size:12px}
+#map{height:calc(100vh - 315px);min-height:560px;background:#25252b}
+.results{max-height:calc(100vh - 315px);min-height:560px;overflow:auto;padding:7px 10px}
+.card{border:1px solid var(--line);background:#1d1d25;border-radius:11px;padding:12px;margin:6px 0;cursor:pointer}
+.card:hover,.card.selected{border-color:var(--accent);background:#24212e}
+.cardtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.card h3{margin:0 0 3px;font-size:15px}.muted{color:var(--muted);font-size:12px}
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.pill{display:inline-flex;align-items:center;border:1px solid #62547e;color:#d9ceff;padding:2px 7px;border-radius:999px;font-size:10px;line-height:1.55}
+.pill.green{border-color:#397e61;color:#a6ebc9}.pill.amber{border-color:#8b6a2c;color:#ffdc94}.pill.red{border-color:#8b4545;color:#ffb1b1}.pill.blue{border-color:#416b88;color:#b9e2ff}.pill.gray{border-color:#55515e;color:#c5c0ca}
+.priority{font-size:10px;color:var(--green);font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.cardmeta{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px}.cardmeta div{font-size:11px;color:var(--muted)}.cardmeta b{color:var(--text);font-weight:600}
+.details{padding:14px;border-top:1px solid var(--line);background:#17171e}.details h3{margin:0 0 8px;font-size:16px}.details p{margin:6px 0;color:#d3ced8;font-size:12px}.details a{color:#c8b7ff}.detailsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.detailbox{background:#22222b;border-radius:9px;padding:9px}.detailbox small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.07em}.detailbox b{font-size:12px}
+.empty{padding:25px 14px;color:var(--muted);text-align:center}.hint{font-size:11px;color:var(--muted);margin:10px 2px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;padding:10px 14px;border-top:1px solid var(--line)}
+.legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--green)}
+.legend .d:before{background:var(--accent)}.legend .p:before{background:var(--blue)}.legend .w:before{background:var(--amber)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#202029;color:var(--text)}.leaflet-popup-content{font-size:12px}.leaflet-popup-content a{color:#c8b7ff}
+footer{color:var(--muted);font-size:11px;padding:14px 3px 0;line-height:1.6}
+@media(max-width:980px){.toolbar{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}#map{height:48vh;min-height:360px}.results{max-height:620px;min-height:260px}}
+@media(max-width:560px){header{padding:16px;align-items:flex-start}.brandmark{display:none}main{padding:10px}.toolbar{grid-template-columns:1fr 1fr}.toolbar .searchfield{grid-column:1/-1}.cardmeta{grid-template-columns:1fr}.detailsgrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-<header>
-  <h1>LIFE'S METAPHOR — GIG RADAR</h1>
-  <p>Netherlands · Rock / alternative metal / metal · Rotterdam-based band</p>
-</header>
-<div class="wrap">
-  <aside>
-    <div class="filters" id="filters">
-      <button class="active" data-filter="all">All leads</button>
-      <button data-filter="application">Applications</button>
-      <button data-filter="direct">Direct booking</button>
-      <button data-filter="watch">Watchlist</button>
-    </div>
-    <div class="legend">Pins are approximate city-level locations where an exact venue address has not yet been confirmed. Select a listing or pin for details.</div>
-    <div id="list"></div>
-    <p class="note">Last assembled: 16 December 2026. This is the initial snapshot, not a live-connected map. Daily research updates are scheduled in ChatGPT; when new leads are found, the map data/file can be refreshed and replaced.</p>
-  </aside>
-  <div id="map" aria-label="Map of Dutch rock and metal gig opportunities"></div>
-</div>
+<header><div><h1>LIFE'S METAPHOR — GIG RADAR</h1><p>Netherlands · Alternative rock / alternative metal · Rotterdam</p></div><div class="brandmark">DISCOVER · FILTER · BOOK</div></header>
+<main>
+ <div class="toolbar">
+  <div class="searchfield"><label for="search">Search opportunities</label><input id="search" type="search" placeholder="Name, city, genre, venue…"></div>
+  <div><label for="genre">Genre</label><select id="genre"><option value="">All genres</option><option>Alternative metal</option><option>Alternative rock</option><option>Metal</option><option>Metalcore</option><option>Groove metal</option><option>Hard rock</option><option>Rock</option><option>Heavy metal</option><option>Extreme metal</option><option>Various / broad</option><option>Unverified</option></select></div>
+  <div><label for="eligibility">Eligibility</label><select id="eligibility"><option value="">All eligibility</option><option value="eligible">Eligible</option><option value="unknown">Unknown</option><option value="not">Not eligible</option></select></div>
+  <div><label for="sort">Sort by</label><select id="sort"><option value="smart">Smart Priority</option><option value="deadline">Deadline first</option><option value="match">Best genre match</option><option value="newest">Recently added</option></select></div>
+ </div>
+ <div class="categorybar" id="categories">
+  <button class="active" data-category="all">All opportunities</button><button data-category="festival">Festivals</button><button data-category="venue">Poppodia & venues</button><button data-category="support">Support acts</button><button data-category="other">Other</button>
+ </div>
+ <div class="quickfilters" id="statuses">
+  <button data-status="open">Open deadline</button><button data-status="soon">Closing soon · 14 days</button><button data-status="direct">Direct booking</button><button data-status="potential">Potential lead</button><button data-status="watch">Watchlist</button><button data-status="all" class="active">All statuses</button>
+ </div>
+ <div class="layout">
+  <section class="panel">
+   <div class="panelhead"><strong>OPPORTUNITIES</strong><span class="count" id="count">Loading…</span></div>
+   <div class="results" id="results"></div>
+   <div id="details" class="details"><div class="muted">Select an opportunity to see its full details.</div></div>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><strong>MAP · NETHERLANDS</strong><span class="count">Map and list use the same filters</span></div>
+   <div id="map" aria-label="Map of Dutch music performance opportunities"></div>
+   <div class="legend"><span>Open application</span><span class="d">Direct booking</span><span class="p">Potential lead</span><span class="w">Watchlist</span></div>
+  </section>
+ </div>
+ <footer>Opportunity data is manually verified against linked sources. “Unknown” means the source does not establish eligibility or terms; it does not mean ineligible. “Closing soon” is calculated within 14 days of the published deadline. Locations may be approximate when no venue address is confirmed. Last refreshed: 16 December 2026.</footer>
+</main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const leads = [
- {name:"Demetra Metal Fest",city:"Rekken",lat:51.927,lon:6.747,type:"direct",date:"Next edition TBA",status:"Direct booking lead",detail:"Independent camping metal festival. No public submission call confirmed in the initial scan; contact organisers about the next edition.",url:"https://demetrametalfest.com/"},
- {name:"Occultfest",city:"Hoogeveen",lat:52.722,lon:6.476,type:"direct",date:"Next edition TBA",status:"Direct booking lead",detail:"Underground metal festival. Follow up with organisers when the next edition and booking window are announced.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
- {name:"Stonehenge Festival",city:"Steenwijk",lat:52.787,lon:6.120,type:"watch",date:"31 July 2027 (previously listed)",status:"Watchlist",detail:"Underground extreme-metal festival. Check genre fit and whether applications or booking contacts are available.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
- {name:"Hemelvaartse Herrie",city:"Alkmaar",lat:52.632,lon:4.753,type:"watch",date:"6–7 May 2027 (previously listed)",status:"Watchlist",detail:"Extreme underground metal event. Its programme may be heavier than Life's Metaphor's usual sound; treat as a stretch lead.",url:"https://wateenherrie.nl/"},
- {name:"SLAMAGEDDON",city:"Alkmaar",lat:52.632,lon:4.753,type:"watch",date:"21 August 2027 (previously listed)",status:"Watchlist",detail:"HERRIE organisation event. Monitor future line-up and booking announcements.",url:"https://wateenherrie.nl/"},
- {name:"WormerLive",city:"Wormer",lat:52.496,lon:4.813,type:"application",date:"2027",status:"Application reported open",detail:"Application was reported open in the initial scan. Voluntary performance; confirm current availability and terms before applying.",url:"https://wormerlive.nl/aanmelden/"},
- {name:"Kabaal Am Gemaal",city:"Wageningen",lat:51.969,lon:5.665,type:"watch",date:"2 February 2027 (previously listed)",status:"Watchlist",detail:"Listed upcoming event. No current public band application confirmed in the initial scan.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
- {name:"Revolution Rising Fest",city:"Eindhoven",lat:51.441,lon:5.478,type:"watch",date:"23 April 2027 (previously listed)",status:"Watchlist",detail:"Listed event to monitor for booking announcements and future editions.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
- {name:"HRIEPS",city:"Grijpskerke",lat:51.534,lon:3.562,type:"watch",date:"1 May 2027 (previously listed)",status:"Watchlist",detail:"Listed event to monitor for booking announcements and future editions.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
- {name:"Huntenpop",city:"Ulft",lat:51.891,lon:6.379,type:"watch",date:"20–21 August 2027 (previously listed)",status:"Watchlist",detail:"Larger regional festival. Monitor submissions and contact programming if a suitable rock/metal slot becomes available.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
- {name:"Baroeg Open Air",city:"Rotterdam",lat:51.886,lon:4.505,type:"direct",date:"2027 date TBA",status:"Direct booking lead",detail:"Local Rotterdam alternative/metal festival. Particularly relevant geographically; watch for applications and contact the organisation.",url:"https://baroegopenair.nl/"},
- {name:"Rising Tides Fest",city:"Tilburg",lat:51.555,lon:5.091,type:"watch",date:"Date TBA",status:"Watchlist",detail:"Listed event to monitor for future booking announcements.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"}
+{id:"demetra",name:"Demetra Metal Fest",city:"Rekken",lat:51.927,lon:6.747,categories:["festival"],genres:["Metal"],status:"direct",eligibility:"unknown",date:"Next edition TBA",dateISO:"",deadline:"",deadlineISO:"",payment:"Not published",source:"https://demetrametalfest.com/",contact:"Official website contact",detail:"Independent camping metal festival. No public submission call confirmed in the initial scan; contact organisers about the next edition.",requirements:"No published application requirements verified.",added:"2026-12-16",verified:"2026-12-16",confidence:"Potential direct-booking contact"},
+{id:"occultfest",name:"Occultfest",city:"Hoogeveen",lat:52.722,lon:6.476,categories:["festival"],genres:["Metal"],status:"direct",eligibility:"unknown",date:"Next edition TBA",dateISO:"",deadline:"",deadlineISO:"",payment:"Not published",source:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands",contact:"No direct booking contact verified",detail:"Underground metal festival. Follow up with organisers when the next edition and booking window are announced.",requirements:"No published application requirements verified.",added:"2026-12-16",verified:"2026-12-16",confidence:"Potential direct-booking contact"},
+{id:"stonehenge",name:"Stonehenge Festival",city:"Steenwijk",lat:52.787,lon:6.120,categories:["festival"],genres:["Extreme metal"],status:"watch",eligibility:"unknown",date:"31 July 2027 (previously listed)",dateISO:"2027-07-31",deadline:"Not published",deadlineISO:"",payment:"Not published",source:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands",contact:"No application/contact route verified",detail:"Underground extreme-metal festival. Monitor the next programme and check whether the sound is suitable for the band's more rock-oriented alternative metal.",requirements:"Eligibility and booking route need confirmation.",added:"2026-12-16",verified:"2026-12-16",confidence:"Watchlist; date carried over from initial snapshot"},
+{id:"hemelvaartse",name:"Hemelvaartse Herrie",city:"Alkmaar",lat:52.632,lon:4.753,categories:["festival"],genres:["Extreme metal"],status:"watch",eligibility:"unknown",date:"6–7 May 2027 (previously listed)",dateISO:"2027-05-06",deadline:"Not published",deadlineISO:"",payment:"Not published",source:"https://wateenherrie.nl/",contact:"Official organiser website",detail:"Very heavy underground metal event. Stretch lead: exact genres, next-edition details and booking availability need rechecking.",requirements:"Eligibility and booking route need confirmation.",added:"2026-12-16",verified:"2026-12-16",confidence:"Watchlist; date carried over from initial snapshot"},
+{id:"slamageddon",name:"SLAMAGEDDON",city:"Alkmaar",lat:52.632,lon:4.753,categories:["festival"],genres:["Metal"],status:"watch",eligibility:"unknown",date:"21 August 2027 (previously listed)",dateISO:"2027-08-21",deadline:"Not published",deadlineISO:"",payment:"Not published",source:"https://wateenherrie.nl/",contact:"Official organiser website",detail:"HERRIE organisation event. Monitor future line-up and booking announcements; exact genre focus and application route need confirmation.",requirements:"Eligibility and booking route need confirmation.",added:"2026-12-16",verified:"2026-12-16",confidence:"Watchlist; date carried over from initial snapshot"},
+{id:"wormerlive",name:"WormerLive 2027",city:"Wormer",lat:52.496,lon:4.813,categories:["festival"],genres:["Rock","Various / broad"],status:"open",eligibility:"eligible",date:"2027 · date TBA",dateISO:"",deadline:"1 April 2027",deadlineISO:"2027-04-01",payment:"Unpaid / voluntary; professional sound, lighting and band refreshments",source:"https://wormerlive.nl/aanmelden/",contact:"Official band application form",detail:"Official 2027 band call is open. The festival says it is for and by Wormer, but the application page does not state a hard regional exclusion. Bands perform voluntarily, with professional sound and lighting plus refreshments.",requirements:"Submit the official band form by 1 April 2027. No hard regional restriction is stated on the application page; confirm if needed before applying.",added:"2026-12-16",verified:"2026-12-16",confidence:"Confirmed open application"},
+{id:"kabaal",name:"Kabaal Am Gemaal",city:"Wageningen",lat:51.969,lon:5.665,categories:["festival"],genres:["Metal"],status:"watch",eligibility:"unknown",date:"2 February 2027 (previously listed)",dateISO:"2027-02-02",deadline:"Not published",deadlineISO:"",payment:"Not published",source:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands",contact:"No application/contact route verified",detail:"Listed upcoming event. No current public band application confirmed in the initial scan.",requirements:"Eligibility and booking route need confirmation.",added:"2026-12-16",verified:"2026-12-16",confidence:"Watchlist; date carried over from initial snapshot"},
+{id:"revolution",name:"Revolution Rising Fest",city:"Eindhoven",lat:51.441,lon:5.478,categories:["festival"],genres:["Metal"],status:"watch",eligibility:"unknown",date:"23 April 2027 (previously listed)",dateISO:"2027-04-23",deadline:"Not published",deadlineISO:"",payment:"Not published",source:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands",contact:"No application/contact route verified",detail:"Listed event to monitor for booking announcements and future editions.",requirements:"Eligibility and booking route need confirmation.",added:"2026-12-16",verified:"2026-12-16",confidence:"Watchlist; date carried over from initial snapshot"},
+{id:"hrieps",name:"HRIEPS",city:"Grijpskerke",lat:51.534,lon:3.562,categories:["festival"],genres:["Rock","Various / broad"],status:"watch",eligibility:"unknown",date:"1 May 2027 (previously listed)",dateISO:"2027-05-01",deadline:"Not published",deadlineISO:"",payment:"Not published",source:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands",contact:"No application/contact route verified",detail:"Listed event to monitor for booking announcements and future editions.",requirements:"Eligibility and booking route need confirmation.",added:"2026-12-16",verified:"2026-12-16",confidence:"Watchlist; date carried over from initial snapshot"},
+{id:"huntenpop",name:"Huntenpop",city:"Ulft",lat:51.891,lon:6.379,categories:["festival"],genres:["Rock","Various / broad"],status:"watch",eligibility:"unknown",date:"20–21 August 2027 (previously listed)",dateISO:"2027-08-20",deadline:"Not published",deadlineISO:"",payment:"Not published",source:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands",contact:"No application/contact route verified",detail:"Larger regional festival. Monitor submissions and contact programming if a suitable rock/metal slot becomes available.",requirements:"Eligibility and booking route need confirmation.",added:"2026-12-16",verified:"2026-12-16",confidence:"Watchlist; date carried over from initial snapshot"},
+{id:"baroeg-open-air",name:"Baroeg Open Air",city:"Rotterdam",lat:51.886,lon:4.505,categories:["festival"],genres:["Metal","Punk","Alternative rock"],status:"direct",eligibility:"unknown",date:"2027 date TBA",dateISO:"",deadline:"No public deadline found",deadlineISO:"",payment:"Not published",source:"https://baroegopenair.nl/",contact:"Bands & booking: leon@baroeg.nl",detail:"Annual festival organised by Baroeg, with broad underground programming. Official website publishes a dedicated bands & booking contact. No public 2027 application call or deadline confirmed.",requirements:"Direct pitch to the official bands & booking contact. 2027 edition details and terms remain unannounced.",added:"2026-12-16",verified:"2026-12-16",confidence:"Verified official booking contact; no open call"},
+{id:"rising-tides",name:"Rising Tides Fest",city:"Tilburg",lat:51.555,lon:5.091,categories:["festival"],genres:["Metal"],status:"watch",eligibility:"unknown",date:"Date TBA",dateISO:"",deadline:"Not published",deadlineISO:"",payment:"Not published",source:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands",contact:"No application/contact route verified",detail:"Listed event to monitor for future booking announcements.",requirements:"Eligibility and booking route need confirmation.",added:"2026-12-16",verified:"2026-12-16",confidence:"Watchlist; details need re-verification"},
+{id:"wacken-metal-battle",name:"Wacken Metal Battle Netherlands 2027",city:"Netherlands (national final venue TBA)",lat:52.1326,lon:5.2913,categories:["festival","other"],genres:["Metal","Heavy metal","Metalcore"],status:"open",eligibility:"unknown",date:"National final date and venue TBA",dateISO:"",deadline:"Open · closing date TBA",deadlineISO:"",payment:"No application fee published",source:"https://www.metal-battle.com/netherlands/",contact:"Official online application",detail:"Official 2027 applications are open. Winner advances to Wacken Open Air. Netherlands rules: band officially based in the Netherlands, at least 80% of members must hold Netherlands residency, all members must be 18+ on the national-final date, and original music must be submitted via Spotify or YouTube links.",requirements:"Check member residency and age requirements before applying. One application per band; original music links only. Deadline and Dutch national-final date are TBA.",added:"2026-12-16",verified:"2026-12-16",confidence:"Confirmed open application"},
+{id:"so-what",name:"Poppodium So What!",city:"Gouda",lat:52.0116,lon:4.7100,categories:["venue"],genres:["Metal","Rock","Various / broad"],status:"direct",eligibility:"eligible",date:"Ongoing submissions",dateISO:"",deadline:"No fixed deadline published",deadlineISO:"",payment:"Not published",source:"https://www.so-what.nl/info/speel-bij-ons/",contact:"programmering@so-what.nl",detail:"Official venue page invites bands at every career stage to submit. Its programme ranges from metal to bluegrass and original music. Send a short introduction, genre, listening links, social/live-video links and availability. The venue provides sound and lighting with its own technicians.",requirements:"No regional restriction stated. Send music, bio/description, links and preferred availability. Payment terms are not published.",added:"2026-12-16",verified:"2026-12-16",confidence:"Confirmed ongoing direct submissions"},
+{id:"popunie",name:"Popunie — artist database",city:"Rotterdam",lat:51.9225,lon:4.4792,categories:["other"],genres:["Rock","Metal","Alternative rock"],status:"potential",eligibility:"eligible",date:"Ongoing registration",dateISO:"",deadline:"No deadline",deadlineISO:"",payment:"Free artist registration",source:"https://popunie.nl/aanmelden/",contact:"Official artist registration form",detail:"Free artist database for Rotterdam and South Holland acts. Programmers, festivals, events and music cafés consult the database. Popunie is not a booking agency, but this is a useful discovery and networking channel for Life’s Metaphor.",requirements:"Register the band in the artist database with its profile and materials. Rotterdam-based acts are within the stated target area.",added:"2026-12-16",verified:"2026-12-16",confidence:"Verified artist platform; not a specific gig"},
+{id:"baroeg-venue",name:"Poppodium Baroeg",city:"Rotterdam",lat:51.886,lon:4.505,categories:["venue"],genres:["Alternative rock","Metal","Hardcore","Punk"],status:"direct",eligibility:"eligible",date:"Ongoing booking contact",dateISO:"",deadline:"No public deadline",deadlineISO:"",payment:"Not published",source:"https://baroeg.nl/whatsapp/",contact:"Bands & booking: leon@baroeg.nl",detail:"Rotterdam venue focused on hard alternative music, including rock, metal, hardcore, punk, psychobilly, electro and industrial. Official site lists a dedicated bands & booking contact. This is a direct pitch lead, not an advertised open slot.",requirements:"No regional restriction stated. Send a concise pitch with music, live footage and relevant show history. Payment terms not published.",added:"2026-12-16",verified:"2026-12-16",confidence:"Verified venue and official booking contact"}
 ];
-const map = L.map('map').setView([52.15,5.25],7);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
-const colors={application:"#70d6a5",direct:"#b9a0ff",watch:"#f0bd69"};
-const markers=[];
-function popup(x){return `<strong>${x.name}</strong><br>${x.city} · ${x.date}<br><span>${x.status}</span><p>${x.detail}</p><a href="${x.url}" target="_blank" rel="noopener">Open source / website ↗</a>`;}
-leads.forEach((x,i)=>{
- const m=L.circleMarker([x.lat,x.lon],{radius:9,color:colors[x.type],fillColor:colors[x.type],fillOpacity:.9,weight:2}).addTo(map).bindPopup(popup(x));
- markers.push(m); x.marker=m; x.index=i;
-});
-function render(filter="all"){
- const root=document.getElementById("list"); root.innerHTML="";
- leads.forEach(x=>{
-  if(filter!=="all" && x.type!==filter) return;
-  const d=document.createElement("div"); d.className="item";
-  d.innerHTML=`<h3>${x.name}</h3><div class="meta">${x.city} · ${x.date}</div><span class="tag">${x.status}</span><p class="note">${x.detail}</p><div><a href="${x.url}" target="_blank" rel="noopener">Website / source ↗</a></div>`;
-  d.addEventListener("click",()=>{map.setView([x.lat,x.lon],10);x.marker.openPopup();});
-  root.appendChild(d);
- });
+const map=L.map("map").setView([52.15,5.25],7);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+const colors={open:"#70d6a5",direct:"#b9a0ff",potential:"#8dc8ff",watch:"#f0bd69"};
+let activeCategory="all",activeStatus="all",selectedId=null,markers={};
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function daysLeft(iso){if(!iso)return null;const now=new Date();now.setHours(0,0,0,0);const d=new Date(iso+"T00:00:00");return Math.ceil((d-now)/86400000);}
+function statusLabel(x){if(x.deadlineISO){const d=daysLeft(x.deadlineISO);if(d<0)return "Deadline passed";if(d<=14)return "Closing soon";}return ({open:"Open deadline",direct:"Direct booking",potential:"Potential lead",watch:"Watchlist"})[x.status];}
+function statusClass(x){const s=statusLabel(x);return s==="Closing soon"?"amber":x.status==="open"?"green":x.status==="direct"?"":"blue";}
+function genreScore(x){const g=x.genres.map(v=>v.toLowerCase());if(g.some(v=>["alternative metal","metalcore","groove metal","metal","heavy metal"].includes(v)))return 3;if(g.some(v=>["alternative rock","hard rock","rock"].includes(v)))return 2;if(g.length)return 1;return 0;}
+function priority(x){return (genreScore(x)*4)+(x.eligibility==="eligible"?4:x.eligibility==="unknown"?1:-8)+(x.status==="open"?5:x.status==="direct"?3:x.status==="potential"?2:0)+(x.deadlineISO&&daysLeft(x.deadlineISO)>=0&&daysLeft(x.deadlineISO)<=14?4:0);}
+function eligibleLabel(x){return ({eligible:"Eligible",unknown:"Unknown",not:"Not eligible"})[x.eligibility];}
+function filtered(){
+ const q=$("search").value.trim().toLowerCase(),g=$("genre").value,e=$("eligibility").value;
+ return leads.filter(x=>{
+  if(activeCategory!=="all"&&!x.categories.includes(activeCategory))return false;
+  const s=statusLabel(x);if(activeStatus==="open"&&x.status!=="open")return false;if(activeStatus==="soon"&&s!=="Closing soon")return false;if(activeStatus==="direct"&&x.status!=="direct")return false;if(activeStatus==="potential"&&x.status!=="potential")return false;if(activeStatus==="watch"&&x.status!=="watch")return false;
+  if(e&&x.eligibility!==e)return false;
+  if(g&&!x.genres.some(v=>v.toLowerCase()===g.toLowerCase()))return false;
+  if(q&&!([x.name,x.city,x.detail,x.payment,x.contact,...x.genres,...x.categories].join(" ").toLowerCase().includes(q)))return false;
+  if(x.eligibility==="not")return false;
+  if(x.deadlineISO&&daysLeft(x.deadlineISO)<0)return false;
+  return true;
+ }).sort((a,b)=>{const s=$("sort").value;if(s==="deadline"){const da=daysLeft(a.deadlineISO),db=daysLeft(b.deadlineISO);return (da===null?9999:da)-(db===null?9999:db);}if(s==="match")return genreScore(b)-genreScore(a)||priority(b)-priority(a);if(s==="newest")return b.added.localeCompare(a.added);return priority(b)-priority(a)||a.name.localeCompare(b.name);});
 }
-document.querySelectorAll("#filters button").forEach(b=>b.addEventListener("click",()=>{
- document.querySelectorAll("#filters button").forEach(z=>z.classList.remove("active"));
- b.classList.add("active");render(b.dataset.filter);
-}));
+function card(x){const genres=x.genres.length?x.genres.map(g=>'<span class="pill">'+esc(g)+'</span>').join(""):'<span class="pill gray">Genres unverified</span>';const cats=x.categories.map(c=>'<span class="pill gray">'+esc(({festival:"Festival",venue:"Poppodium / venue",support:"Support act",other:"Other"})[c])+'</span>').join("");const elig=x.eligibility==="eligible"?"green":x.eligibility==="unknown"?"amber":"red";const d=x.deadlineISO?daysLeft(x.deadlineISO):null;const deadline=x.deadlineISO?(d<0?"Passed":d+" days left"):x.deadline||"No deadline";return '<article class="card '+(selectedId===x.id?"selected":"")+'" data-id="'+esc(x.id)+'"><div class="cardtop"><div><h3>'+esc(x.name)+'</h3><div class="muted">'+esc(x.city)+' · '+esc(x.date)+'</div></div><span class="priority">Priority '+priority(x)+'</span></div><div class="pills">'+cats+'</div><div class="pills">'+genres+'</div><div class="pills"><span class="pill '+statusClass(x)+'">'+esc(statusLabel(x))+'</span><span class="pill '+elig+'">'+esc(eligibleLabel(x))+'</span></div><div class="cardmeta"><div><b>Eligibility:</b> '+esc(eligibleLabel(x))+'</div><div><b>Deadline:</b> '+esc(deadline)+'</div></div></article>';}
+function detail(x){const d=x.deadlineISO?daysLeft(x.deadlineISO):null;const deadline=x.deadlineISO?(d<0?"Passed":x.deadline+" ("+d+" days left)"):x.deadline||"Not published";$("details").innerHTML='<h3>'+esc(x.name)+'</h3><div class="pills">'+x.categories.map(c=>'<span class="pill gray">'+esc(({festival:"Festival",venue:"Poppodium / venue",support:"Support act",other:"Other"})[c])+'</span>').join("")+'</div><div class="detailsgrid"><div class="detailbox"><small>Genre match</small><b>'+esc(x.genres.length?x.genres.join(" · "):"Not verified")+'</b></div><div class="detailbox"><small>Eligibility</small><b>'+esc(eligibleLabel(x))+'</b></div><div class="detailbox"><small>Deadline</small><b>'+esc(deadline)+'</b></div><div class="detailbox"><small>Payment</small><b>'+esc(x.payment)+'</b></div></div><p><b>Opportunity status:</b> '+esc(statusLabel(x))+' · '+esc(x.confidence)+'</p><p><b>Details:</b> '+esc(x.detail)+'</p><p><b>Requirements:</b> '+esc(x.requirements)+'</p><p><b>Contact:</b> '+esc(x.contact)+'</p><p><b>Location:</b> '+esc(x.city)+'</p><p><b>Last verified:</b> '+esc(x.verified)+'</p><p><a href="'+esc(x.source)+'" target="_blank" rel="noopener">Open official source / application ↗</a></p>';}
+function render(){
+ const list=filtered();$("count").textContent=list.length+" of "+leads.length+" opportunities";$("results").innerHTML=list.length?list.map(card).join(""):'<div class="empty">No opportunities match these filters.<br>Try clearing one or more filters.</div>';
+ $("results").querySelectorAll(".card").forEach(el=>el.addEventListener("click",()=>select(el.dataset.id,true)));
+ Object.entries(markers).forEach(([id,m])=>{if(list.some(x=>x.id===id)){if(!map.hasLayer(m))m.addTo(map);}else if(map.hasLayer(m))map.removeLayer(m);});
+}
+function select(id,zoom){const x=leads.find(a=>a.id===id);if(!x)return;selectedId=id;detail(x);$("results").querySelectorAll(".card").forEach(el=>el.classList.toggle("selected",el.dataset.id===id));if(zoom){map.setView([x.lat,x.lon],10);markers[id].openPopup();}}
+leads.forEach(x=>{const m=L.circleMarker([x.lat,x.lon],{radius:8,color:colors[x.status],fillColor:colors[x.status],fillOpacity:.9,weight:2}).addTo(map);m.bindPopup('<b>'+esc(x.name)+'</b><br>'+esc(x.city)+'<br>'+esc(statusLabel(x))+'<br><a href="'+esc(x.source)+'" target="_blank" rel="noopener">Open source ↗</a>');m.on("click",()=>select(x.id,false));markers[x.id]=m;});
+$("categories").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#categories button").forEach(z=>z.classList.remove("active"));b.classList.add("active");activeCategory=b.dataset.category;render();}));
+$("statuses").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#statuses button").forEach(z=>z.classList.remove("active"));b.classList.add("active");activeStatus=b.dataset.status;render();}));
+["search","genre","eligibility","sort"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
 render();
 </script>
 </body>
