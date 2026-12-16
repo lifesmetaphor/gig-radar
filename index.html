@@ -116,7 +116,9 @@ venues.push(...[{"id":"stagebeat-alkmaar-s-bierhuis","name":"Alkmaar's Bierhuis"
 
 // Collapse duplicate listings for the same venue in the same city, keeping the latest researched record.
 const venueSeen = new Set();
-for(let i=venues.length-1;i>=0;i--){const v=venues[i];const n=v.name.toLowerCase().replace(/^(poppodium|muziekcafé|muziekcafe|café|cafe)\\s+/,"").replace(/\\s+/g," ").trim();const k=v.city.toLowerCase()+"|"+n;if(venueSeen.has(k))venues.splice(i,1);else venueSeen.add(k);}
+for(let i=venues.length-1;i>=0;i--){const v=venues[i];const n=v.name.toLowerCase().replace(/^(poppodium|muziekcafé|muziekcafe|café|cafe)\s+/,"").replace(/\s+/g," ").trim();const k=v.city.toLowerCase()+"|"+n;if(venueSeen.has(k))venues.splice(i,1);else venueSeen.add(k);}
+
+venues.forEach(v=>{if(!v.coordNote)v.coordNote='Approximate city-centre pin; exact venue address/coordinates not yet verified.';});
 
 const leads = [
 {id:"demetra",name:"Demetra Metal Fest",city:"Rekken",lat:51.927,lon:6.747,categories:["festival"],genres:["Metal"],status:"direct",eligibility:"unknown",date:"Next edition TBA",dateISO:"",deadline:"",deadlineISO:"",payment:"Not published",source:"https://demetrametalfest.com/",contact:"Official website contact",detail:"Independent camping metal festival. No public submission call confirmed in the initial scan; contact organisers about the next edition.",requirements:"No published application requirements verified.",added:"2026-12-16",verified:"2026-12-16",confidence:"Potential direct-booking contact"},
