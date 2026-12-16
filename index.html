@@ -103,7 +103,7 @@ const leads = [
 {id:"simuze-groningen-2027-01-18",name:"Opener voor maandag 18 januari (Simuze)",city:"Groningen",lat:53.2194,lon:6.5665,categories:["support"],genres:["Unverified"],status:"potential",eligibility:"unknown",date:"18 January 2027",dateISO:"2027-01-18",deadline:"No deadline stated; listing closes on event date or when filled",deadlineISO:"",payment:"Not stated",source:"https://simuze.com/looking-for/398",contact:"Reply to the poster via Simuze (@joost-van-der-veen)",detail:"A user on Simuze is looking for an opener in Groningen. Doors 19:30; first band at 21:00; backline and drum kit are provided. The listing does not name the venue, headliner, genre or fee, so this is a lead to clarify rather than a confirmed genre match.",requirements:"Ask the poster to confirm venue, headliner/genre, fee or door deal, set length, load-in and whether a Rotterdam-based band is welcome. Simuze says posts close on their date or when the poster says they have found someone.",added:"2026-12-16",verified:"2026-12-16",confidence:"Potential lead; venue, genre, terms and eligibility unverified"}
 ];
 const map=L.map("map").setView([52.15,5.25],7);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{maxZoom:20,subdomains:"abcd",attribution:"&copy; OpenStreetMap contributors &copy; CARTO"}).addTo(map);
+L.tileLayer("https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=cb1_5ref_1_5da8ef670b72b4ddea421275",{maxZoom:20,attribution:"&copy; OpenStreetMap contributors &copy; CARTO"}).addTo(map);
 const colors={open:"#75b99a",direct:"#a99bdc",potential:"#8eb6d2",watch:"#d6b36f"};
 const $=id=>document.getElementById(id);
 let activeCategory="all",activeStatus="all",selectedId=null,markers={};
