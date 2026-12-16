@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life's Metaphor — Gig Radar</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { color-scheme: dark; --bg:#101014; --panel:#191920; --line:#34343e; --text:#f4f1f5; --muted:#aaa5b0; --accent:#b9a0ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; }
+  header { padding:22px 24px 16px; border-bottom:1px solid var(--line); }
+  h1 { margin:0 0 4px; font-size:clamp(22px,4vw,32px); letter-spacing:.02em; }
+  header p { margin:0; color:var(--muted); }
+  .wrap { display:grid; grid-template-columns:minmax(280px,380px) 1fr; min-height:calc(100vh - 92px); }
+  aside { padding:18px; border-right:1px solid var(--line); overflow:auto; max-height:calc(100vh - 92px); }
+  #map { min-height:600px; height:calc(100vh - 92px); background:#25252b; }
+  .filters { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px; }
+  button { border:1px solid var(--line); background:#24242d; color:var(--text); border-radius:20px; padding:7px 11px; cursor:pointer; }
+  button.active { background:var(--accent); color:#17131f; border-color:var(--accent); }
+  .item { border:1px solid var(--line); background:var(--panel); padding:12px; border-radius:12px; margin:9px 0; cursor:pointer; }
+  .item:hover { border-color:var(--accent); }
+  .item h3 { margin:0 0 4px; font-size:16px; }
+  .meta,.note { color:var(--muted); font-size:13px; }
+  .tag { display:inline-block; font-size:11px; border:1px solid #62547e; color:#d5c8ff; padding:2px 7px; border-radius:20px; margin:4px 4px 0 0; }
+  .legend { color:var(--muted); font-size:12px; margin:12px 0; }
+  a { color:#c8b7ff; }
+  .leaflet-popup-content-wrapper,.leaflet-popup-tip { background:#202029; color:var(--text); }
+  .leaflet-popup-content a { color:#c8b7ff; }
+  @media(max-width:800px) { .wrap { grid-template-columns:1fr; } aside { max-height:none; order:2; } #map { height:58vh; min-height:420px; order:1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>LIFE'S METAPHOR — GIG RADAR</h1>
+  <p>Netherlands · Rock / alternative metal / metal · Rotterdam-based band</p>
+</header>
+<div class="wrap">
+  <aside>
+    <div class="filters" id="filters">
+      <button class="active" data-filter="all">All leads</button>
+      <button data-filter="application">Applications</button>
+      <button data-filter="direct">Direct booking</button>
+      <button data-filter="watch">Watchlist</button>
+    </div>
+    <div class="legend">Pins are approximate city-level locations where an exact venue address has not yet been confirmed. Select a listing or pin for details.</div>
+    <div id="list"></div>
+    <p class="note">Last assembled: 16 December 2026. This is the initial snapshot, not a live-connected map. Daily research updates are scheduled in ChatGPT; when new leads are found, the map data/file can be refreshed and replaced.</p>
+  </aside>
+  <div id="map" aria-label="Map of Dutch rock and metal gig opportunities"></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const leads = [
+ {name:"Demetra Metal Fest",city:"Rekken",lat:51.927,lon:6.747,type:"direct",date:"Next edition TBA",status:"Direct booking lead",detail:"Independent camping metal festival. No public submission call confirmed in the initial scan; contact organisers about the next edition.",url:"https://demetrametalfest.com/"},
+ {name:"Occultfest",city:"Hoogeveen",lat:52.722,lon:6.476,type:"direct",date:"Next edition TBA",status:"Direct booking lead",detail:"Underground metal festival. Follow up with organisers when the next edition and booking window are announced.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
+ {name:"Stonehenge Festival",city:"Steenwijk",lat:52.787,lon:6.120,type:"watch",date:"31 July 2027 (previously listed)",status:"Watchlist",detail:"Underground extreme-metal festival. Check genre fit and whether applications or booking contacts are available.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
+ {name:"Hemelvaartse Herrie",city:"Alkmaar",lat:52.632,lon:4.753,type:"watch",date:"6–7 May 2027 (previously listed)",status:"Watchlist",detail:"Extreme underground metal event. Its programme may be heavier than Life's Metaphor's usual sound; treat as a stretch lead.",url:"https://wateenherrie.nl/"},
+ {name:"SLAMAGEDDON",city:"Alkmaar",lat:52.632,lon:4.753,type:"watch",date:"21 August 2027 (previously listed)",status:"Watchlist",detail:"HERRIE organisation event. Monitor future line-up and booking announcements.",url:"https://wateenherrie.nl/"},
+ {name:"WormerLive",city:"Wormer",lat:52.496,lon:4.813,type:"application",date:"2027",status:"Application reported open",detail:"Application was reported open in the initial scan. Voluntary performance; confirm current availability and terms before applying.",url:"https://wormerlive.nl/aanmelden/"},
+ {name:"Kabaal Am Gemaal",city:"Wageningen",lat:51.969,lon:5.665,type:"watch",date:"2 February 2027 (previously listed)",status:"Watchlist",detail:"Listed upcoming event. No current public band application confirmed in the initial scan.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
+ {name:"Revolution Rising Fest",city:"Eindhoven",lat:51.441,lon:5.478,type:"watch",date:"23 April 2027 (previously listed)",status:"Watchlist",detail:"Listed event to monitor for booking announcements and future editions.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
+ {name:"HRIEPS",city:"Grijpskerke",lat:51.534,lon:3.562,type:"watch",date:"1 May 2027 (previously listed)",status:"Watchlist",detail:"Listed event to monitor for booking announcements and future editions.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
+ {name:"Huntenpop",city:"Ulft",lat:51.891,lon:6.379,type:"watch",date:"20–21 August 2027 (previously listed)",status:"Watchlist",detail:"Larger regional festival. Monitor submissions and contact programming if a suitable rock/metal slot becomes available.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"},
+ {name:"Baroeg Open Air",city:"Rotterdam",lat:51.886,lon:4.505,type:"direct",date:"2027 date TBA",status:"Direct booking lead",detail:"Local Rotterdam alternative/metal festival. Particularly relevant geographically; watch for applications and contact the organisation.",url:"https://baroegopenair.nl/"},
+ {name:"Rising Tides Fest",city:"Tilburg",lat:51.555,lon:5.091,type:"watch",date:"Date TBA",status:"Watchlist",detail:"Listed event to monitor for future booking announcements.",url:"https://theglobalfestivalmap.com/en/festivals/genre/metal/in/netherlands"}
+];
+const map = L.map('map').setView([52.15,5.25],7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const colors={application:"#70d6a5",direct:"#b9a0ff",watch:"#f0bd69"};
+const markers=[];
+function popup(x){return `<strong>${x.name}</strong><br>${x.city} · ${x.date}<br><span>${x.status}</span><p>${x.detail}</p><a href="${x.url}" target="_blank" rel="noopener">Open source / website ↗</a>`;}
+leads.forEach((x,i)=>{
+ const m=L.circleMarker([x.lat,x.lon],{radius:9,color:colors[x.type],fillColor:colors[x.type],fillOpacity:.9,weight:2}).addTo(map).bindPopup(popup(x));
+ markers.push(m); x.marker=m; x.index=i;
+});
+function render(filter="all"){
+ const root=document.getElementById("list"); root.innerHTML="";
+ leads.forEach(x=>{
+  if(filter!=="all" && x.type!==filter) return;
+  const d=document.createElement("div"); d.className="item";
+  d.innerHTML=`<h3>${x.name}</h3><div class="meta">${x.city} · ${x.date}</div><span class="tag">${x.status}</span><p class="note">${x.detail}</p><div><a href="${x.url}" target="_blank" rel="noopener">Website / source ↗</a></div>`;
+  d.addEventListener("click",()=>{map.setView([x.lat,x.lon],10);x.marker.openPopup();});
+  root.appendChild(d);
+ });
+}
+document.querySelectorAll("#filters button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("#filters button").forEach(z=>z.classList.remove("active"));
+ b.classList.add("active");render(b.dataset.filter);
+}));
+render();
+</script>
+</body>
+</html>
