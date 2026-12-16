@@ -105,9 +105,9 @@ const leads = [
 const map=L.map("map").setView([52.15,5.25],7);
 L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{maxZoom:20,subdomains:"abcd",attribution:"&copy; OpenStreetMap contributors &copy; CARTO"}).addTo(map);
 const colors={open:"#75b99a",direct:"#a99bdc",potential:"#8eb6d2",watch:"#d6b36f"};
+const $=id=>document.getElementById(id);
 let activeCategory="all",activeStatus="all",selectedId=null,markers={};
 $("filterToggle").addEventListener("click",()=>{const panel=$("filterPanel"),open=panel.classList.toggle("open");$("filterToggle").setAttribute("aria-expanded",String(open));});
-const $=id=>document.getElementById(id);
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function daysLeft(iso){if(!iso)return null;const now=new Date();now.setHours(0,0,0,0);const d=new Date(iso+"T00:00:00");return Math.ceil((d-now)/86400000);}
 function statusLabel(x){if(x.deadlineISO){const d=daysLeft(x.deadlineISO);if(d<0)return "Deadline passed";if(d<=14)return "Closing soon";}return ({open:"Open deadline",direct:"Direct booking",potential:"Potential lead",watch:"Watchlist"})[x.status];}
