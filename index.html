@@ -10,9 +10,9 @@
 :root{color-scheme:light;--bg:#f6f7fb;--panel:#ffffff;--panel2:#f1f3f9;--line:#e7e9f1;--text:#24283a;--muted:#788097;--accent:#8d82cf;--green:#4c9d7c;--amber:#bd9146;--red:#c86d78;--blue:#6595bb}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:24px clamp(18px,4vw,54px) 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(255,255,255,.82)}
-h1{font-size:clamp(20px,2.4vw,27px);letter-spacing:-.045em;margin:0;font-weight:750}header p{margin:5px 0 0;color:var(--muted);font-size:13px}.brandmark{color:#8d82cf;font-size:10px;letter-spacing:.18em;font-weight:800}
+h1{font-size:clamp(20px,2.4vw,27px);letter-spacing:-.045em;margin:0;font-weight:750}header p{margin:5px 0 0;color:var(--muted);font-size:13px}.brandmark{display:none}.header-sep{color:#b4addc;font-weight:400;margin:0 5px}
 main{padding:22px clamp(12px,2.4vw,34px) 28px;max-width:1800px;margin:auto}
-.toolbar{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(145px,.8fr));gap:12px;margin-bottom:14px}
+.toolbar{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:12px;margin-bottom:10px;align-items:end}.filter-toggle{min-height:43px;padding:10px 15px;background:#eeeafb;color:#62579e;border:1px solid #ded8f4;font-weight:650}.filter-toggle:after{content:"⌄";margin-left:9px}.filter-toggle[aria-expanded="true"]:after{content:"⌃"}.filter-panel{display:none;grid-template-columns:repeat(3,minmax(145px,1fr));gap:12px;padding:12px 0 4px}.filter-panel.open{display:grid}
 input,select{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text);padding:11px 13px;font:inherit;min-height:43px;outline:none;box-shadow:0 1px 2px #252b3b08}
 input:focus,select:focus{border-color:#aaa1df;box-shadow:0 0 0 3px #aaa1df25}
 label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin:0 0 6px;font-weight:700}
@@ -25,12 +25,12 @@ button:hover{background:#e5e3f4;color:#514a82}button.active{background:#e8e4fa;c
 .quickfilters button.active[data-status="direct"]{background:#eee9fb;color:#6b5b9c;border-color:#ddd3f5}
 .quickfilters button.active[data-status="potential"]{background:#e7f1f8;color:#4f7899;border-color:#d1e4f2}
 .quickfilters button.active[data-status="watch"]{background:#f1eff2;color:#716b78;border-color:#e3dfe7}
-.layout{display:grid;grid-template-columns:minmax(350px,.95fr) minmax(420px,1.15fr);gap:14px;align-items:stretch}
+.layout{display:grid;grid-template-columns:minmax(285px,.68fr) minmax(540px,1.75fr);gap:14px;align-items:stretch}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;box-shadow:0 4px 18px #29304a08}
 .panelhead{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff}
 .panelhead strong{font-size:11px;letter-spacing:.1em;color:#707890}.count{color:var(--muted);font-size:11px}
-#map{height:calc(100vh - 335px);min-height:560px;background:#e8edf1}
-.results{max-height:calc(100vh - 335px);min-height:560px;overflow:auto;padding:8px 11px;background:#fcfcfe}
+#map{height:calc(100vh - 245px);min-height:680px;background:#edf0f3}
+.results{max-height:calc(100vh - 245px);min-height:680px;overflow:auto;padding:8px 11px;background:#fcfcfe}
 .card{border:1px solid #eceef4;background:#fff;border-radius:12px;padding:13px 14px;margin:6px 0;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
 .card:hover,.card.selected{border-color:#c8c0eb;box-shadow:0 3px 12px #50478b10;transform:translateY(-1px)}
 .cardtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.card h3{margin:0 0 3px;font-size:14px;letter-spacing:-.01em}.muted{color:var(--muted);font-size:11px}
@@ -45,15 +45,18 @@ button:hover{background:#e5e3f4;color:#514a82}button.active{background:#e8e4fa;c
 .legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#74b99a}.legend .d:before{background:#a99bdc}.legend .p:before{background:#8eb6d2}.legend .w:before{background:#d6b36f}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff;color:var(--text);box-shadow:0 4px 22px #20243a20}.leaflet-popup-content{font-size:12px;line-height:1.5;margin:13px 15px;min-width:190px}.leaflet-popup-content a{color:#7165ad;font-weight:650}.map-popup-title{font-weight:750;font-size:13px;margin-bottom:4px}.map-popup-meta{color:#747b90;font-size:11px;margin:2px 0}.map-popup-tags{margin:6px 0;display:flex;flex-wrap:wrap;gap:4px}.map-popup-tag{background:#f0eef9;color:#6e629b;border-radius:5px;padding:2px 6px;font-size:10px}.map-popup-row{font-size:11px;margin:3px 0;color:#596078}.map-popup-row b{color:#34394d}
 footer{color:var(--muted);font-size:10px;padding:14px 3px 0;line-height:1.6}
-@media(max-width:980px){.toolbar{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}#map{height:48vh;min-height:360px}.results{max-height:620px;min-height:260px}}
-@media(max-width:560px){header{padding:17px 15px;align-items:flex-start}.brandmark{display:none}main{padding:12px}.toolbar{grid-template-columns:1fr 1fr}.toolbar .searchfield{grid-column:1/-1}.cardmeta{grid-template-columns:1fr}.detailsgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:980px){.toolbar{grid-template-columns:1fr auto}.filter-panel{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}#map{height:58vh;min-height:420px}.results{max-height:620px;min-height:260px}}
+@media(max-width:560px){header{padding:17px 15px;align-items:flex-start}main{padding:12px}.toolbar{grid-template-columns:1fr auto}.toolbar .searchfield{grid-column:auto}.filter-panel{grid-template-columns:1fr}.cardmeta{grid-template-columns:1fr}.detailsgrid{grid-template-columns:1fr 1fr}#map{min-height:390px}}
 </style>
 </head>
 <body>
-<header><div><h1>LIFE'S METAPHOR — GIG RADAR</h1><p>Netherlands · Alternative rock / alternative metal · Rotterdam</p></div><div class="brandmark">NETHERLANDS · LIVE OPPORTUNITIES</div></header>
+<header><div><h1>LIFE’S METAPHOR <span class="header-sep">/</span> GIG RADAR</h1></div></header>
 <main>
  <div class="toolbar">
-  <div class="searchfield"><label for="search">Search opportunities</label><input id="search" type="search" placeholder="Name, city, genre, venue…"></div>
+  <div class="searchfield"><label for="search">Search</label><input id="search" type="search" placeholder="Search opportunities…"></div>
+  <button class="filter-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="filterPanel">Filters & sort</button>
+ </div>
+ <div class="filter-panel" id="filterPanel">
   <div><label for="genre">Genre</label><select id="genre"><option value="">All genres</option><option>Alternative metal</option><option>Alternative rock</option><option>Metal</option><option>Metalcore</option><option>Groove metal</option><option>Hard rock</option><option>Rock</option><option>Heavy metal</option><option>Extreme metal</option><option>Various / broad</option><option>Unverified</option></select></div>
   <div><label for="eligibility">Eligibility</label><select id="eligibility"><option value="">All eligibility</option><option value="eligible">Eligible</option><option value="unknown">Unknown</option><option value="not">Not eligible</option></select></div>
   <div><label for="sort">Sort by</label><select id="sort"><option value="smart">Smart Priority</option><option value="deadline">Deadline first</option><option value="match">Best genre match</option><option value="newest">Recently added</option></select></div>
@@ -100,9 +103,10 @@ const leads = [
 {id:"simuze-groningen-2027-01-18",name:"Opener voor maandag 18 januari (Simuze)",city:"Groningen",lat:53.2194,lon:6.5665,categories:["support"],genres:["Unverified"],status:"potential",eligibility:"unknown",date:"18 January 2027",dateISO:"2027-01-18",deadline:"No deadline stated; listing closes on event date or when filled",deadlineISO:"",payment:"Not stated",source:"https://simuze.com/looking-for/398",contact:"Reply to the poster via Simuze (@joost-van-der-veen)",detail:"A user on Simuze is looking for an opener in Groningen. Doors 19:30; first band at 21:00; backline and drum kit are provided. The listing does not name the venue, headliner, genre or fee, so this is a lead to clarify rather than a confirmed genre match.",requirements:"Ask the poster to confirm venue, headliner/genre, fee or door deal, set length, load-in and whether a Rotterdam-based band is welcome. Simuze says posts close on their date or when the poster says they have found someone.",added:"2026-12-16",verified:"2026-12-16",confidence:"Potential lead; venue, genre, terms and eligibility unverified"}
 ];
 const map=L.map("map").setView([52.15,5.25],7);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{maxZoom:20,subdomains:"abcd",attribution:"&copy; OpenStreetMap contributors &copy; CARTO"}).addTo(map);
 const colors={open:"#75b99a",direct:"#a99bdc",potential:"#8eb6d2",watch:"#d6b36f"};
 let activeCategory="all",activeStatus="all",selectedId=null,markers={};
+$("filterToggle").addEventListener("click",()=>{const panel=$("filterPanel"),open=panel.classList.toggle("open");$("filterToggle").setAttribute("aria-expanded",String(open));});
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function daysLeft(iso){if(!iso)return null;const now=new Date();now.setHours(0,0,0,0);const d=new Date(iso+"T00:00:00");return Math.ceil((d-now)/86400000);}
